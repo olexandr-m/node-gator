@@ -1,5 +1,6 @@
 import { createUser, getUser, deleteAllUsers, getUsers } from "../lib/db/queries/users";
 import { setUser, readConfig } from "../config";
+import { requireArgs } from "./utils";
 
 export async function handlerLogin(cmdName: string, ...args: string[]): Promise<void> {
   requireArgs(cmdName, args, 1);
@@ -41,10 +42,4 @@ export async function handlerReset(cmdName: string, ...args: string[]): Promise<
   await deleteAllUsers();
   setUser("");
   console.log(`All users have been deleted`);
-}
-
-function requireArgs(action: string, args: string[], count: number): void {
-  if (args.length !== count) {
-    throw new Error(`usage: ${action} requires ${count} argument(s)`);
-  }
 }

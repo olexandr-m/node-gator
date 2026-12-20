@@ -8,6 +8,13 @@
       "when": 1797759584900,
       "tag": "0000_fluffy_adam_warlock",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797775820665,
+      "tag": "0001_slim_avengers",
+      "breakpoints": true
     }
   ]
 }
