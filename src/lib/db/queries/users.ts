@@ -12,6 +12,10 @@ export async function getUser(name: string) {
   return result ?? undefined;
 }
 
+export async function getUsers() {
+  return await db.select().from(users);
+}
+
 export async function deleteAllUsers() {
   await db.delete(users);
 }

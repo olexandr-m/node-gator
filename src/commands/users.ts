@@ -1,5 +1,5 @@
-import { createUser, getUser, deleteAllUsers } from "../lib/db/queries/users";
-import { setUser } from "../config";
+import { createUser, getUser, deleteAllUsers, getUsers } from "../lib/db/queries/users";
+import { setUser, readConfig } from "../config";
 
 export async function handlerLogin(cmdName: string, ...args: string[]): Promise<void> {
   requireArgs(cmdName, args, 1);
@@ -21,6 +21,18 @@ export async function handlerRegister(cmdName: string, ...args: string[]): Promi
   const user = await createUser(username);
   setUser(user.name);
   console.log(`User ${user.name} was created`);
+}
+
+export async function handlerUsers(cmdName: string, ...args: string[]): Promise<void> {
+  requireArgs(cmdName, args, 0);
+
+  const config = readConfig();
+  const currentUserName = config.currentUserName;
+  const allUsers = await getUsers();
+
+  for (const user of allUsers) {
+    console.log(`* ${user.name === currentUserName ? `${user.name} (current)` : user.name}`);
+  }
 }
 
 export async function handlerReset(cmdName: string, ...args: string[]): Promise<void> {
