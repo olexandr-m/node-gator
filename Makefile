@@ -21,3 +21,7 @@ test:
 	npm run test
 dev:
 	npm run dev
+generate:
+	npm run generate
+migrate:
+	npm run migrate
