@@ -8,3 +8,7 @@ export async function createFeed(feed: NewFeed): Promise<Feed> {
   }
   return result;
 }
+
+export async function getFeeds(): Promise<Feed[]> {
+  return await db.select().from(feeds);
+}

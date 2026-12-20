@@ -1,8 +1,8 @@
 import { FeedAPI } from "../feed-api/rss_feed";
 import { readConfig } from "../config";
 import { requireArgs } from "./utils";
-import { getUser } from "../lib/db/queries/users";
-import { createFeed } from "../lib/db/queries/feeds";
+import { getUser, getUserById } from "../lib/db/queries/users";
+import { createFeed, getFeeds } from "../lib/db/queries/feeds";
 import type { Feed, User } from "../lib/db/schema";
 
 export async function handlerAgg(): Promise<void> {
@@ -33,14 +33,26 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]): Promis
   printFeed(feed, user);
 }
 
-function printFeed(feed: Feed, user: User): void {
-  console.log({
-    feed: {
-      id: feed.id,
-      name: feed.name,
-      url: feed.url,
-      created_at: feed.createdAt,
-      user: user.name,
-    },
-  });
+export async function handlerFeeds(cmdName: string, ...args: string[]): Promise<void> {
+  requireArgs(cmdName, args, 0);
+
+  const feeds = await getFeeds();
+  if (feeds.length === 0) {
+    console.log("There is no feeds yet.");
+    return;
+  }
+
+  for (const feed of feeds) {
+    const user = await getUserById(feed.userId);
+    printFeed(feed, user);
+  }
+}
+
+function printFeed(feed: Feed, user: User) {
+  console.log(`* ID:            ${feed.id}`);
+  console.log(`* Created:       ${feed.createdAt}`);
+  console.log(`* Updated:       ${feed.updatedAt}`);
+  console.log(`* name:          ${feed.name}`);
+  console.log(`* URL:           ${feed.url}`);
+  console.log(`* User:          ${user?.name}`);
 }
