@@ -2,6 +2,7 @@ import { getNextFeedToFetch, markFeedFetched } from "../lib/db/queries/feeds";
 import { FeedAPI } from "../feed-api/rss_feed";
 import { parseDuration } from "./utils";
 import { requireArgs } from "./utils";
+import { createPost } from "../lib/db/queries/posts";
 
 const feedAPI = new FeedAPI();
 
@@ -28,7 +29,7 @@ export async function handlerAgg(cmdName: string, ...args: string[]) {
   });
 }
 
-export async function scrapeFeeds() {
+async function scrapeFeeds() {
   const feed = await getNextFeedToFetch();
   if (!feed) {
     console.log("No feeds to fetch.");
@@ -41,10 +42,24 @@ export async function scrapeFeeds() {
   const rssFeed = await feedAPI.fetchFeed(feed.url);
 
   for (const item of rssFeed.channel.item) {
-    console.log(`* ${item.title}`);
+    await createPost({
+      title: item.title,
+      url: item.link,
+      description: item.description,
+      publishedAt: parsePublishedDate(item.pubDate),
+      feedId: feed.id,
+    });
   }
+
+  console.log(`Saved posts from ${feed.name}`);
 }
 
 function handleError(err: unknown) {
   console.error("Error scraping feeds:", err instanceof Error ? err.message : err);
+}
+
+function parsePublishedDate(dateStr?: string): Date | null {
+  if (!dateStr) return null;
+  const parsed = new Date(dateStr);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
