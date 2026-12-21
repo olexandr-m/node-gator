@@ -3,6 +3,7 @@ import { readConfig } from "../config";
 import { requireArgs } from "./utils";
 import { getUser, getUserById } from "../lib/db/queries/users";
 import { createFeed, getFeeds } from "../lib/db/queries/feeds";
+import { createFeedFollow } from "../lib/db/queries/feed-follows";
 import type { Feed, User } from "../lib/db/schema";
 
 export async function handlerAgg(): Promise<void> {
@@ -30,6 +31,7 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]): Promis
   }
 
   const feed = await createFeed({ name, url, userId: user.id });
+  await createFeedFollow(user.id, feed.id);
   printFeed(feed, user);
 }
 

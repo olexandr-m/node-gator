@@ -15,6 +15,13 @@
       "when": 1797775820665,
       "tag": "0001_slim_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797846400768,
+      "tag": "0002_oval_silver_surfer",
+      "breakpoints": true
     }
   ]
 }
