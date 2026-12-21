@@ -21,6 +21,6 @@ export async function getUserById(id: string): Promise<User> {
   return result ?? undefined;
 }
 
-export async function deleteAllUsers() {
+export async function deleteAllUsers(): Promise<void> {
   await db.delete(users);
 }

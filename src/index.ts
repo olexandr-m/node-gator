@@ -1,7 +1,7 @@
 import { type CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
 import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from "./commands/users";
 import { handlerAgg, handlerAddFeed, handlerFeeds } from "./commands/feeds";
-import { handlerFollow, handlerFollowing } from "./commands/feed-follows";
+import { handlerFollow, handlerFollowing, handlerUnFollow } from "./commands/feed-follows";
 import { middlewareLoggedIn } from "./middleware";
 
 async function main() {
@@ -15,6 +15,7 @@ async function main() {
   registerCommand(registry, "feeds", handlerFeeds);
   registerCommand(registry, "follow", middlewareLoggedIn(handlerFollow));
   registerCommand(registry, "following", middlewareLoggedIn(handlerFollowing));
+  registerCommand(registry, "unfollow", middlewareLoggedIn(handlerUnFollow));
 
   const args = process.argv.slice(2);
   if (args.length < 1) {
