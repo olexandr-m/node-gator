@@ -1,16 +1,8 @@
-import { FeedAPI } from "../feed-api/rss_feed";
 import { requireArgs } from "./utils";
 import { getUserById } from "../lib/db/queries/users";
 import { createFeed, getFeeds } from "../lib/db/queries/feeds";
 import { createFeedFollow } from "../lib/db/queries/feed-follows";
 import type { Feed, User } from "../lib/db/schema";
-
-export async function handlerAgg(): Promise<void> {
-  const url = "https://www.wagslane.dev/index.xml";
-  const api = new FeedAPI();
-  const feed = await api.fetchFeed(url);
-  console.log(JSON.stringify(feed, null, 2));
-}
 
 export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]): Promise<void> {
   requireArgs(cmdName, args, 2);

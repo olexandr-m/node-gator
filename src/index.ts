@@ -1,7 +1,8 @@
 import { type CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
 import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from "./commands/users";
-import { handlerAgg, handlerAddFeed, handlerFeeds } from "./commands/feeds";
+import { handlerAddFeed, handlerFeeds } from "./commands/feeds";
 import { handlerFollow, handlerFollowing, handlerUnFollow } from "./commands/feed-follows";
+import { handlerAgg } from "./commands/aggregate";
 import { middlewareLoggedIn } from "./middleware";
 
 async function main() {

@@ -1,5 +1,5 @@
 import { db } from "..";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { feeds, type Feed, type NewFeed } from "../schema";
 
 export async function createFeed(feed: NewFeed): Promise<Feed> {
@@ -16,5 +16,27 @@ export async function getFeeds(): Promise<Feed[]> {
 
 export async function getFeedByUrl(url: string): Promise<Feed | undefined> {
   const [result] = await db.select().from(feeds).where(eq(feeds.url, url));
+  return result;
+}
+
+export async function markFeedFetched(id: string): Promise<Feed | undefined> {
+  const [result] = await db
+    .update(feeds)
+    .set({
+      lastFetchedAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(eq(feeds.id, id))
+    .returning();
+  return result;
+}
+
+export async function getNextFeedToFetch() {
+  const [result] = await db
+    .select()
+    .from(feeds)
+    .orderBy(sql`${feeds.lastFetchedAt} ASC NULLS FIRST`)
+    .limit(1);
+
   return result;
 }

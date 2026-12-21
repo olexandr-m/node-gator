@@ -1,0 +1,50 @@
+import { getNextFeedToFetch, markFeedFetched } from "../lib/db/queries/feeds";
+import { FeedAPI } from "../feed-api/rss_feed";
+import { parseDuration } from "./utils";
+import { requireArgs } from "./utils";
+
+const feedAPI = new FeedAPI();
+
+export async function handlerAgg(cmdName: string, ...args: string[]) {
+  requireArgs(cmdName, args, 1);
+
+  const durationStr = args[0];
+  const timeBetweenRequests = parseDuration(durationStr);
+
+  console.log(`Collecting feeds every ${durationStr}...`);
+
+  scrapeFeeds().catch(handleError);
+
+  const interval = setInterval(() => {
+    scrapeFeeds().catch(handleError);
+  }, timeBetweenRequests);
+
+  await new Promise<void>((resolve) => {
+    process.on("SIGINT", () => {
+      console.log("Shutting down feed aggregator...");
+      clearInterval(interval);
+      resolve();
+    });
+  });
+}
+
+export async function scrapeFeeds() {
+  const feed = await getNextFeedToFetch();
+  if (!feed) {
+    console.log("No feeds to fetch.");
+    return;
+  }
+
+  console.log(`Fetching feed: ${feed.name} (${feed.url})`);
+  await markFeedFetched(feed.id);
+
+  const rssFeed = await feedAPI.fetchFeed(feed.url);
+
+  for (const item of rssFeed.channel.item) {
+    console.log(`* ${item.title}`);
+  }
+}
+
+function handleError(err: unknown) {
+  console.error("Error scraping feeds:", err instanceof Error ? err.message : err);
+}
